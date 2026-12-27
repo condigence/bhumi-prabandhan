@@ -93,7 +93,7 @@
         >
           <option value="">{{ 'home.allRaiyat' | translate }}</option>
           @for (name of raiyatNames(); track name) {
-            <option [value]="name">{{ name }}</option>
+            <option [value]="name">{{ name | personName }}</option>
           }
         </select>
       </div>
@@ -122,8 +122,8 @@
           <option value="">{{ 'home.allAnshdar' | translate }}</option>
           @for (anshdar of anshdarOptions(); track anshdar.slNo) {
             <option [value]="anshdar.name">
-              {{ anshdar.name }} ({{ 'home.genShort' | translate }} {{ anshdar.generation }} ·
-              {{ anshdar.share_fraction }})
+              {{ anshdar.name | personName }} ({{ 'home.genShort' | translate }}
+              {{ anshdar.generation }} · {{ anshdar.share_fraction }})
             </option>
           }
         </select>
@@ -132,7 +132,7 @@
 
     @if (selectedRaiyat(); as raiyat) {
       <div class="filter-chip">
-        {{ 'home.filteredByRaiyat' | translate }} <strong>{{ raiyat }}</strong>
+        {{ 'home.filteredByRaiyat' | translate }} <strong>{{ raiyat | personName }}</strong>
         {{ 'home.combinedShareNote' | translate: { value: selectedRaiyatShareTotal() } }}
         <button type="button" class="chip-clear" (click)="clearRaiyatFilter()">✕</button>
       </div>
@@ -140,8 +140,10 @@
 
     @if (selectedAnshdar(); as anshdar) {
       <div class="filter-chip">
-        {{ 'home.filteredByAnshdar' | translate }} <strong>{{ anshdar.name }}</strong> —
-        {{ anshdar.share_fraction }} {{ 'home.anshViaRaiyat' | translate }} {{ anshdar.raiyat }}
+        {{ 'home.filteredByAnshdar' | translate }}
+        <strong>{{ anshdar.name | personName }}</strong> — {{ anshdar.share_fraction }}
+        {{ 'home.anshViaRaiyat' | translate }}
+        {{ anshdar.raiyat | personName }}
         {{ 'home.estimatedShareNote' | translate: { value: selectedAnshdarEstimatedRakba() } }}
         <button type="button" class="chip-clear" (click)="clearAnshdarFilter()">✕</button>
       </div>
@@ -227,7 +229,7 @@
               @for (slice of filteredPieSlices(); track slice.name) {
                 <div class="legend-item legend-item-static">
                   <span class="legend-swatch" [style.background]="slice.colorCode"></span>
-                  <span class="legend-name">{{ slice.name }}</span>
+                  <span class="legend-name">{{ slice.name | personName }}</span>
                   <span class="legend-value"
                     >{{ slice.totalRakba }} ({{ slice.percent | number: '1.1-1' }}%)</span
                   >
@@ -277,7 +279,7 @@
                 tabindex="0"
                 [attr.aria-pressed]="selectedRaiyat() === slice.name"
                 [attr.aria-label]="
-                  slice.name +
+                  (slice.name | personName) +
                   ': ' +
                   slice.totalRakba +
                   ' decimal (' +
@@ -328,7 +330,7 @@
                 (keydown.enter)="toggleRaiyat(slice.name)"
               >
                 <span class="legend-swatch" [style.background]="slice.colorCode"></span>
-                <span class="legend-name">{{ slice.name }}</span>
+                <span class="legend-name">{{ slice.name | personName }}</span>
                 <span class="legend-value"
                   >{{ slice.totalRakba }} ({{ slice.percent | number: '1.1-1' }}%)</span
                 >
@@ -343,7 +345,7 @@
           <span class="note-label">{{ 'home.resultSummaryLabel' | translate }}</span>
           {{ 'home.resultSummarySuffix' | translate }}
           @for (entry of resultAnshdaarSummary(); track entry.name; let last = $last) {
-            {{ entry.name }} {{ entry.totalRakba }}{{ last ? '' : ' · ' }}
+            {{ entry.name | personName }} {{ entry.totalRakba }}{{ last ? '' : ' · ' }}
           }
           {{ 'home.resultSummaryTotal' | translate }}
         </p>
@@ -392,7 +394,10 @@
                   tabindex="0"
                   [attr.aria-pressed]="drillAnshdarName() === slice.name"
                   [attr.aria-label]="
-                    slice.name + ': ' + slice.totalRakba + ' decimal. Click to drill down.'
+                    (slice.name | personName) +
+                    ': ' +
+                    slice.totalRakba +
+                    ' decimal. Click to drill down.'
                   "
                   (click)="toggleDrillDown(slice.name)"
                   (keydown.enter)="toggleDrillDown(slice.name)"
@@ -438,7 +443,7 @@
                   (keydown.enter)="toggleDrillDown(slice.name)"
                 >
                   <span class="legend-swatch" [style.background]="slice.colorCode"></span>
-                  <span class="legend-name">{{ slice.name }}</span>
+                  <span class="legend-name">{{ slice.name | personName }}</span>
                   <span class="legend-value"
                     >{{ slice.totalRakba }} ({{ slice.percent | number: '1.1-1' }}%)</span
                   >
@@ -453,7 +458,9 @@
         <div class="card-title">
           {{ 'home.drillDownTitle' | translate
           }}{{
-            drillAnshdar() ? ' — ' + drillAnshdar()!.name + ('home.lineSuffix' | translate) : ''
+            drillAnshdar()
+              ? ' — ' + (drillAnshdar()!.name | personName) + ('home.lineSuffix' | translate)
+              : ''
           }}
         </div>
 
@@ -465,14 +472,14 @@
               'home.noDrillData'
                 | translate
                   : {
-                      name: drillAnshdar()!.name,
+                      name: drillAnshdar()!.name | personName,
                       suffix: drillAnshdar()!.nodeId.slice(1).replace('N', '-'),
                     }
             }}
           </p>
         } @else if (drillDownSlices().length === 0) {
           <p class="empty-cell">
-            {{ 'home.noDakhalForName' | translate: { name: drillAnshdar()!.name } }}
+            {{ 'home.noDakhalForName' | translate: { name: drillAnshdar()!.name | personName } }}
           </p>
         } @else {
           <p class="pie-subtitle">
@@ -480,7 +487,7 @@
               'home.drillDownSubtitle'
                 | translate
                   : {
-                      name: drillAnshdar()!.name,
+                      name: drillAnshdar()!.name | personName,
                       total: drillDownTotal() | number: '1.0-2',
                       father: drillDownFatherName(),
                       method: drillDownMethodLabel(),
@@ -493,7 +500,7 @@
               viewBox="0 0 240 240"
               role="img"
               [attr.aria-label]="
-                drillAnshdar()!.name +
+                (drillAnshdar()!.name | personName) +
                 ' line drill-down, total ' +
                 (drillDownTotal() | number: '1.0-2') +
                 ' decimal.'
@@ -531,14 +538,15 @@
               <div class="legend-total">
                 <span class="legend-total-value">{{ drillDownTotal() | number: '1.0-2' }}</span>
                 <span class="legend-total-label"
-                  >{{ drillAnshdar()!.name }}{{ 'home.dakhalSuffix' | translate }}</span
+                  >{{ drillAnshdar()!.name | personName
+                  }}{{ 'home.dakhalSuffix' | translate }}</span
                 >
               </div>
 
               @for (slice of drillDownSlices(); track slice.name) {
                 <div class="legend-item legend-item-static">
                   <span class="legend-swatch" [style.background]="slice.colorCode"></span>
-                  <span class="legend-name">{{ slice.name }}</span>
+                  <span class="legend-name">{{ slice.name | personName }}</span>
                   <span class="legend-value"
                     >{{ slice.totalRakba }} ({{ slice.percent | number: '1.1-1' }}%)</span
                   >
@@ -585,7 +593,7 @@
                 } @else {
                   @for (d of dakhalHolders(plot); track d.name; let last = $last) {
                     <span [class.dakhal-highlight]="d.name === selectedRaiyat()"
-                      >{{ d.name }} ({{ d.share }})</span
+                      >{{ d.name | personName }} ({{ d.share }})</span
                     >{{ last ? '' : ', ' }}
                   }
                 }
@@ -602,7 +610,11 @@
                     } @else {
                       {{ 'home.soldLabel' | translate }}
                     }
-                    {{ plot.seller ? ('home.soldBy' | translate: { seller: plot.seller }) : '' }}
+                    {{
+                      plot.seller
+                        ? ('home.soldBy' | translate: { seller: plot.seller | personName })
+                        : ''
+                    }}
                   </span>
                 }
                 {{ plotNote(plot) }}
@@ -623,7 +635,7 @@
           @if (selectedDakhalSlice(); as dakhal) {
             <tr>
               <td colspan="3" class="total-label">
-                {{ 'home.dakhalRakbaLabel' | translate }} {{ dakhal.name }}
+                {{ 'home.dakhalRakbaLabel' | translate }} {{ dakhal.name | personName }}
               </td>
               <td class="strong">{{ dakhal.totalRakba }}</td>
               <td colspan="2"></td>
@@ -658,15 +670,15 @@
               @for (dharak of anshdarList(); track dharak.slNo) {
                 <tr [class.anshdar-row-selected]="dharak.name === selectedAnshdarName()">
                   <td>{{ dharak.slNo }}</td>
-                  <td class="strong">{{ dharak.name }}</td>
+                  <td class="strong">{{ dharak.name | personName }}</td>
                   <td>
-                    {{ dharak.fatherName }}
+                    {{ dharak.fatherName | personName }}
                     @if (dharak.grandfatherName !== 'NA') {
-                      , S/o {{ dharak.grandfatherName }}
+                      , S/o {{ dharak.grandfatherName | personName }}
                     }
                   </td>
                   <td>{{ dharak.generation }}</td>
-                  <td>{{ dharak.raiyat }}</td>
+                  <td>{{ dharak.raiyat | personName }}</td>
                   <td>{{ dharak.share_fraction }}</td>
                   <td>{{ dharak.village }}</td>
                   <td>{{ dharak.totalRakabaDecimal }}</td>

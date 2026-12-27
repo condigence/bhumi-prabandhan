@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
 import { Language } from '../../core/i18n/language';
+import { PersonNamePipe } from '../../core/i18n/person-name-pipe';
 import { TranslatePipe } from '../../core/i18n/translate-pipe';
 import { Locale } from '../../core/i18n/translations';
 import {
@@ -107,7 +108,7 @@ function buildPieSlices(summary: AnshdaarSummary[], total: number): PieSlice[] {
 }
 
 @Component({
-  imports: [FormsModule, DecimalPipe, RouterLink, LocationFilter, TranslatePipe],
+  imports: [FormsModule, DecimalPipe, RouterLink, LocationFilter, TranslatePipe, PersonNamePipe],
   selector: 'app-home',
   styleUrl: './home.scss',
   templateUrl: './home.html',
@@ -361,12 +362,13 @@ export class Home {
   });
 
   /** "Jainarayan Tiwary" for anshdar-1-2.json: whose sons the drill-down shows. */
-  readonly drillDownFatherName = computed<string>(
-    () =>
+  readonly drillDownFatherName = computed<string>(() => {
+    const name =
       this.drillDownList()?.[0]
         ?.fatherName.replace(/\(.*\)/, '')
-        .trim() ?? '',
-  );
+        .trim() ?? '';
+    return name ? this.language.transliterateName(name) : '';
+  });
 
   /** True when every drill-down Anshdar has a recorded rakaba to split by. */
   readonly drillDownByRakba = computed<boolean>(
@@ -426,11 +428,12 @@ export class Home {
   /** Human-readable summary of the active filters, for the filtered pie's subtitle. */
   readonly activeFilterSummary = computed<string>(() => {
     const t = (key: string): string => this.language.translate(key);
+    const n = (name: string): string => this.language.transliterateName(name);
     const parts = [
       this.selectedKhataNo() && `${t('home.khataPrefix')} ${this.selectedKhataNo()}`,
-      this.selectedRaiyat() && `${t('home.raiyatPrefix')} ${this.selectedRaiyat()}`,
+      this.selectedRaiyat() && `${t('home.raiyatPrefix')} ${n(this.selectedRaiyat()!)}`,
       this.selectedKhesaraNo() && `${t('home.khesaraPrefix')} ${this.selectedKhesaraNo()}`,
-      this.selectedAnshdarName() && `${t('home.anshdarPrefix')} ${this.selectedAnshdarName()}`,
+      this.selectedAnshdarName() && `${t('home.anshdarPrefix')} ${n(this.selectedAnshdarName())}`,
     ].filter(Boolean);
     return parts.length ? parts.join(' · ') : t('home.noFiltersSelected');
   });
