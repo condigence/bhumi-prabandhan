@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Language } from '../../../core/i18n/language';
+import { PersonNamePipe } from '../../../core/i18n/person-name-pipe';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
 import { DEFAULT_LOCATION, Halka, LandLocation, Mouja } from '../../../core/land/land-location';
 
@@ -12,7 +13,7 @@ export interface LocationSelection {
 }
 
 @Component({
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, PersonNamePipe],
   selector: 'app-location-filter',
   styleUrl: './location-filter.scss',
   templateUrl: './location-filter.html',
@@ -85,7 +86,7 @@ export class LocationFilter implements OnInit {
     const count = this.moujas().length;
     return this.language.translate('locationFilter.halkaInfo', {
       number: halka.halka_number,
-      name: halka.halka_name,
+      name: this.language.transliterateName(halka.halka_name),
       count,
     });
   });

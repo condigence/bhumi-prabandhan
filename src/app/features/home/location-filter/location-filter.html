@@ -9,7 +9,7 @@
     >
       <option value="">{{ 'common.select' | translate }}</option>
       @for (district of districts(); track district) {
-        <option [value]="district">{{ district }}</option>
+        <option [value]="district">{{ district | personName }}</option>
       }
     </select>
   </fieldset>
@@ -24,7 +24,7 @@
     >
       <option value="">{{ 'common.select' | translate }}</option>
       @for (anchal of anchals(); track anchal) {
-        <option [value]="anchal">{{ anchal }}</option>
+        <option [value]="anchal">{{ anchal | personName }}</option>
       }
     </select>
   </fieldset>
@@ -49,7 +49,7 @@
       >
         <option value="">{{ 'common.select' | translate }}</option>
         @for (halka of halkas(); track halka.halka_number) {
-          <option [value]="halka.halka_number">{{ halka.halka_name }}</option>
+          <option [value]="halka.halka_number">{{ halka.halka_name | personName }}</option>
         }
       </select>
     </fieldset>
@@ -69,7 +69,7 @@
     >
       <option value="">{{ 'common.select' | translate }}</option>
       @for (mouja of moujas(); track mouja.mouja_number) {
-        <option [value]="mouja.mouja_number">{{ mouja.mouja_name }}</option>
+        <option [value]="mouja.mouja_number">{{ mouja.mouja_name | personName }}</option>
       }
     </select>
   </fieldset>

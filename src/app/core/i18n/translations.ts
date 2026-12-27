@@ -130,6 +130,8 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
     'home.soldBy': 'by {{seller}}',
 
     'home.moujaAnshdarTitle': 'Mouja & Anshdar',
+    'home.moujaNote':
+      'Khanagi bantwara Details of Mourisi Jameen of Swargiya Badai Tiwary. Ye bantwara purane surve 1908 k anusaar Swargiya Badai Tiwary k putro dwara 1950 isvi k purva hi ho gaya hai, Usi aadhar par 1960 ka naya survey bhi purane survey k anshdari se bana or uska khatiyaan 1971 me prakashit hua. Babuji Tiwary Badai Tiwary k bade putra the jinka swargwas 1953 me ho gaya tha isiliye inke Putra Lakhi Narayan Tiwary ka naam Khatiyaan me darj hua. Note : 1980 isvi k Biajdawa ko sudhar kiya gaya khatiyaan and anshdari k basis pe jo pahale ye sab vishesh jankari nahi rahane k karan bahut saari trutiya rah gayi thi.',
     'home.anshdarNaamCol': 'Anshdar ka Naam',
     'home.sonOfCol': 'Son Of',
     'home.raiyatCol': 'Raiyat',
@@ -317,6 +319,8 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
     'home.soldBy': '{{seller}} द्वारा',
 
     'home.moujaAnshdarTitle': 'मौजा और अंशदार',
+    'home.moujaNote':
+      'स्वर्गीय बढ़ई तिवारी की मौरूसी जमीन के खानगी बँटवारे का विवरण: यह बँटवारा पुराने सर्वे 1908 के अनुसार स्वर्गीय बढ़ई तिवारी के पुत्रों द्वारा 1950 ईस्वी के पूर्व ही हो गया था। उसी आधार पर 1960 का नया सर्वे भी पुराने सर्वे की अंशदारी (हिस्सेदारी) से बना और उसका खतियान 1971 में प्रकाशित हुआ। बाबूजी तिवारी, बढ़ई तिवारी के बड़े पुत्र थे, जिनका स्वर्गवास 1953 में हो गया था, इसलिए उनके पुत्र लखी नारायण तिवारी का नाम खतियान में दर्ज हुआ। नोट (विशेष टिप्पणी): 1980 ईस्वी के बयदावा (Biajdawa) को खतियान और अंशदारी के आधार पर सुधारा गया है, क्योंकि पहले इन सभी विशेष जानकारियों के अभाव के कारण उसमें बहुत सारी त्रुटियाँ रह गई थीं।',
     'home.anshdarNaamCol': 'अंशदार का नाम',
     'home.sonOfCol': 'पुत्र',
     'home.raiyatCol': 'रैयत',

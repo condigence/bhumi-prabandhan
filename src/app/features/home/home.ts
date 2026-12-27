@@ -141,7 +141,6 @@ export class Home {
     this.language.setLocale(locale);
   }
 
-  readonly moujaInfo = signal(this.landData.getMoujaInfo());
   readonly anshdarList = signal<Anshdar[]>(this.landData.getAnshdarList());
   readonly topAnshdar = signal<Anshdar[]>(this.landData.getTopAnshdar());
   /** The son of Badai Tiwary clicked in the Anshdar pie, whose line is drilled into. */
@@ -158,18 +157,19 @@ export class Home {
     }
     const { mouja, halka } = location;
     const t = (key: string): string => this.language.translate(key);
+    const n = (name: string): string => this.language.transliterateName(name);
     const thana = [
       mouja.thanaNumber && `${t('home.thanaNoPrefix')} ${mouja.thanaNumber}`,
-      mouja.thanaName,
+      mouja.thanaName && n(mouja.thanaName),
     ]
       .filter(Boolean)
       .join(' ');
     return [
-      `${t('locationFilter.mouja')} ${mouja.mouja_name}`,
+      `${t('locationFilter.mouja')} ${n(mouja.mouja_name)}`,
       thana,
-      halka && `${t('locationFilter.halka')} ${halka.halka_name}`,
-      `${t('locationFilter.anchal')} ${location.anchal}`,
-      `${t('locationFilter.district')} ${location.district}`,
+      halka && `${t('locationFilter.halka')} ${n(halka.halka_name)}`,
+      `${t('locationFilter.anchal')} ${n(location.anchal)}`,
+      `${t('locationFilter.district')} ${n(location.district)}`,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -178,6 +178,10 @@ export class Home {
   /** Mouja whose Khatiyan drives the Bhumi Vivaran card; falls back to the default until one is picked. */
   readonly selectedMoujaName = computed<string>(
     () => this.selectedLocation()?.mouja?.mouja_name ?? DEFAULT_MOUJA,
+  );
+  /** Display-only Hindi form of selectedMoujaName(); never used for data lookups. */
+  readonly selectedMoujaDisplayName = computed<string>(() =>
+    this.language.transliterateName(this.selectedMoujaName()),
   );
   readonly hasLandRecords = computed<boolean>(() =>
     this.landData.hasLandRecords(this.selectedMoujaName()),

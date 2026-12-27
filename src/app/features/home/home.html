@@ -57,15 +57,15 @@
   <!-- Anshdaar / Khata / Khesara wise Bhumi Vivaran -->
   <div class="card full-width">
     <div class="card-title">
-      {{ 'home.cardTitle' | translate }} {{ selectedMoujaName() }}
+      {{ 'home.cardTitle' | translate }} {{ selectedMoujaDisplayName() }}
       @if (khatiyan(); as k) {
-        ({{ 'home.khatiyanLabel' | translate }}: {{ k.khatiyan_name }})
+        ({{ 'home.khatiyanLabel' | translate }}: {{ k.khatiyan_name | personName }})
       }
     </div>
 
     @if (!hasLandRecords()) {
       <p class="empty-cell">
-        {{ 'home.noRecordsYet' | translate: { mouja: selectedMoujaName() } }}
+        {{ 'home.noRecordsYet' | translate: { mouja: selectedMoujaDisplayName() } }}
       </p>
     }
 
@@ -243,7 +243,9 @@
       <div class="card">
         <div class="card-title">{{ 'home.anshdaarDistributionTitle' | translate }}</div>
         <p class="pie-subtitle">
-          {{ 'home.anshdaarDistributionSubtitle' | translate: { mouja: selectedMoujaName() } }}
+          {{
+            'home.anshdaarDistributionSubtitle' | translate: { mouja: selectedMoujaDisplayName() }
+          }}
           @if (excessDakhalPlots().length) {
             {{ 'home.excessDakhalNote' | translate: { list: excessDakhalPlots().join(', ') } }}
           }
@@ -357,7 +359,7 @@
       <div class="card">
         <div class="card-title">{{ 'home.sonsOfBadaiTitle' | translate }}</div>
         <p class="pie-subtitle">
-          {{ 'home.sonsOfBadaiSubtitle' | translate: { mouja: selectedMoujaName() } }}
+          {{ 'home.sonsOfBadaiSubtitle' | translate: { mouja: selectedMoujaDisplayName() } }}
         </p>
 
         @if (topAnshdarSlices().length === 0) {
@@ -650,7 +652,7 @@
       <div class="card" style="grid-column: 1 / -1">
         <div class="card-title">{{ 'home.moujaAnshdarTitle' | translate }}</div>
 
-        <p class="mouja-note">{{ moujaInfo().note }}</p>
+        <p class="mouja-note">{{ 'home.moujaNote' | translate }}</p>
 
         <div class="table-wrapper">
           <table class="khata-dharak-table">
@@ -680,7 +682,7 @@
                   <td>{{ dharak.generation }}</td>
                   <td>{{ dharak.raiyat | personName }}</td>
                   <td>{{ dharak.share_fraction }}</td>
-                  <td>{{ dharak.village }}</td>
+                  <td>{{ dharak.village | personName }}</td>
                   <td>{{ dharak.totalRakabaDecimal }}</td>
                 </tr>
                 @if (dharak.note) {
@@ -688,12 +690,12 @@
                     <td></td>
                     <td colspan="7">
                       <span class="note-label">{{ 'home.noteLabelInline' | translate }}</span>
-                      {{ dharak.note }}
+                      {{ dharak.note | personName }}
                       @if (dharak.reference) {
                         <span class="note-label">{{
                           'home.referenceLabelInline' | translate
                         }}</span>
-                        {{ dharak.reference }}
+                        {{ dharak.reference | personName }}
                       }
                     </td>
                   </tr>
