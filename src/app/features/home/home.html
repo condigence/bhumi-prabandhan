@@ -1,14 +1,53 @@
 <div class="header">
   <div>
-    <h1>Bhumi Prabandhan</h1>
+    <h1>{{ 'common.appName' | translate }}</h1>
     <p class="tagline">{{ locationSubtitle() }}</p>
   </div>
   <div class="header-right">
-    <a class="btn-vanshawali" routerLink="/vanshawali"
-      >You do not have Vanshawali? Create one by clicking here</a
-    >
-    <span class="mobile-badge">📱 {{ mobileNumber() }}</span>
-    <button class="btn-logout" (click)="logout()">Logout</button>
+    <a class="btn-vanshawali" routerLink="/vanshawali">{{ 'home.vanshawaliCta' | translate }}</a>
+
+    <div class="settings-wrapper" #settingsRef>
+      <button
+        type="button"
+        class="btn-settings"
+        [attr.aria-expanded]="settingsOpen()"
+        aria-haspopup="true"
+        [attr.aria-label]="'common.settings' | translate"
+        (click)="toggleSettings()"
+      >
+        ⚙ {{ mobileNumber() }}
+      </button>
+
+      @if (settingsOpen()) {
+        <div class="settings-menu" role="menu">
+          <div class="settings-section-label">{{ 'common.account' | translate }}</div>
+          <div class="settings-row settings-static">📱 {{ mobileNumber() }}</div>
+
+          <div class="settings-section-label">{{ 'common.language' | translate }}</div>
+          <button
+            type="button"
+            class="settings-row"
+            [class.settings-row-active]="language.locale() === 'en'"
+            (click)="setLocale('en')"
+          >
+            {{ 'common.english' | translate }}
+          </button>
+          <button
+            type="button"
+            class="settings-row"
+            [class.settings-row-active]="language.locale() === 'hi'"
+            (click)="setLocale('hi')"
+          >
+            {{ 'common.hindi' | translate }}
+          </button>
+
+          <div class="settings-divider"></div>
+          <button type="button" class="settings-row settings-logout" (click)="logout()">
+            {{ 'common.logout' | translate }}
+          </button>
+        </div>
+      }
+    </div>
   </div>
 </div>
 
@@ -18,27 +57,27 @@
   <!-- Anshdaar / Khata / Khesara wise Bhumi Vivaran -->
   <div class="card full-width">
     <div class="card-title">
-      Anshdaar / Khata / Khesara Wise Bhumi Vivaran — Mouja {{ selectedMoujaName() }}
+      {{ 'home.cardTitle' | translate }} {{ selectedMoujaName() }}
       @if (khatiyan(); as k) {
-        (Khatiyan: {{ k.khatiyan_name }})
+        ({{ 'home.khatiyanLabel' | translate }}: {{ k.khatiyan_name }})
       }
     </div>
 
     @if (!hasLandRecords()) {
       <p class="empty-cell">
-        Khatiyan records for Mouja {{ selectedMoujaName() }} are not available yet.
+        {{ 'home.noRecordsYet' | translate: { mouja: selectedMoujaName() } }}
       </p>
     }
 
     <div class="form-grid">
       <div class="form-group">
-        <label for="khataNo">Khata No</label>
+        <label for="khataNo">{{ 'home.khataNoLabel' | translate }}</label>
         <select
           id="khataNo"
           [ngModel]="selectedKhataNo()"
           (ngModelChange)="onKhataNoChange($event)"
         >
-          <option value="">All Khata</option>
+          <option value="">{{ 'home.allKhata' | translate }}</option>
           @for (khataNo of khataNos(); track khataNo) {
             <option [value]="khataNo">{{ khataNo }}</option>
           }
@@ -46,13 +85,13 @@
       </div>
 
       <div class="form-group">
-        <label for="raiyat">Raiyat Name</label>
+        <label for="raiyat">{{ 'home.raiyatNameLabel' | translate }}</label>
         <select
           id="raiyat"
           [ngModel]="selectedRaiyat() ?? ''"
           (ngModelChange)="onRaiyatChange($event)"
         >
-          <option value="">All Raiyat</option>
+          <option value="">{{ 'home.allRaiyat' | translate }}</option>
           @for (name of raiyatNames(); track name) {
             <option [value]="name">{{ name }}</option>
           }
@@ -60,13 +99,13 @@
       </div>
 
       <div class="form-group">
-        <label for="khesaraNo">Khesara / Plot Number</label>
+        <label for="khesaraNo">{{ 'home.khesaraLabel' | translate }}</label>
         <select
           id="khesaraNo"
           [ngModel]="selectedKhesaraNo()"
           (ngModelChange)="onKhesaraNoChange($event)"
         >
-          <option value="">All Khesara</option>
+          <option value="">{{ 'home.allKhesara' | translate }}</option>
           @for (khesaraNo of khesaraNos(); track khesaraNo) {
             <option [value]="khesaraNo">{{ khesaraNo }}</option>
           }
@@ -74,16 +113,17 @@
       </div>
 
       <div class="form-group">
-        <label for="anshdar">Anshdar</label>
+        <label for="anshdar">{{ 'home.anshdarLabel' | translate }}</label>
         <select
           id="anshdar"
           [ngModel]="selectedAnshdarName()"
           (ngModelChange)="onAnshdarChange($event)"
         >
-          <option value="">All Anshdar</option>
+          <option value="">{{ 'home.allAnshdar' | translate }}</option>
           @for (anshdar of anshdarOptions(); track anshdar.slNo) {
             <option [value]="anshdar.name">
-              {{ anshdar.name }} (Gen {{ anshdar.generation }} · {{ anshdar.share_fraction }})
+              {{ anshdar.name }} ({{ 'home.genShort' | translate }} {{ anshdar.generation }} ·
+              {{ anshdar.share_fraction }})
             </option>
           }
         </select>
@@ -92,40 +132,50 @@
 
     @if (selectedRaiyat(); as raiyat) {
       <div class="filter-chip">
-        Filtered by Raiyat Name: <strong>{{ raiyat }}</strong> (combined Dakhal share in these
-        records: {{ selectedRaiyatShareTotal() }} decimal)
+        {{ 'home.filteredByRaiyat' | translate }} <strong>{{ raiyat }}</strong>
+        {{ 'home.combinedShareNote' | translate: { value: selectedRaiyatShareTotal() } }}
         <button type="button" class="chip-clear" (click)="clearRaiyatFilter()">✕</button>
       </div>
     }
 
     @if (selectedAnshdar(); as anshdar) {
       <div class="filter-chip">
-        Filtered by Anshdar: <strong>{{ anshdar.name }}</strong> — {{ anshdar.share_fraction }} Ansh
-        via Raiyat {{ anshdar.raiyat }} (estimated share in these records:
-        {{ selectedAnshdarEstimatedRakba() }} decimal)
+        {{ 'home.filteredByAnshdar' | translate }} <strong>{{ anshdar.name }}</strong> —
+        {{ anshdar.share_fraction }} {{ 'home.anshViaRaiyat' | translate }} {{ anshdar.raiyat }}
+        {{ 'home.estimatedShareNote' | translate: { value: selectedAnshdarEstimatedRakba() } }}
         <button type="button" class="chip-clear" (click)="clearAnshdarFilter()">✕</button>
       </div>
     }
 
     <div class="button-row">
-      <button class="btn-secondary" (click)="resetKhataFilter()">↻ Reset</button>
+      <button class="btn-secondary" (click)="resetKhataFilter()">
+        {{ 'home.resetButton' | translate }}
+      </button>
     </div>
 
     <!-- Filtered and overall Rakba Distribution, side by side -->
     <div class="top-row">
       <div class="card">
-        <div class="card-title">Filtered Rakba Distribution</div>
+        <div class="card-title">{{ 'home.filteredDistributionTitle' | translate }}</div>
         <p class="pie-subtitle">
-          {{ activeFilterSummary() }} — {{ filteredKhataPlots().length }} Khesara,
-          {{ filteredTotalRakba() | number: '1.0-2' }} decimal Rakba.
+          {{ activeFilterSummary() }} —
+          {{
+            'home.khesaraRakbaSummary'
+              | translate
+                : {
+                    count: filteredKhataPlots().length,
+                    rakba: filteredTotalRakba() | number: '1.0-2',
+                  }
+          }}
           @if (filteredExcessDakhalPlots().length) {
-            Recorded Dakhal exceeds Rakba on Khata/Khesara
-            {{ filteredExcessDakhalPlots().join(', ') }}, so the chart total is higher.
+            {{
+              'home.excessDakhalNote' | translate: { list: filteredExcessDakhalPlots().join(', ') }
+            }}
           }
         </p>
 
         @if (filteredPieSlices().length === 0) {
-          <p class="empty-cell">No Dakhal recorded in the records matching the current filters.</p>
+          <p class="empty-cell">{{ 'home.noDakhalFiltered' | translate }}</p>
         } @else {
           <div class="pie-section">
             <svg
@@ -139,7 +189,12 @@
               "
             >
               @for (slice of filteredPieSlices(); track slice.name) {
-                <path [attr.d]="slice.pathD" [attr.fill]="slice.colorCode" stroke="#ffffff" stroke-width="2" />
+                <path
+                  [attr.d]="slice.pathD"
+                  [attr.fill]="slice.colorCode"
+                  stroke="#ffffff"
+                  stroke-width="2"
+                />
               }
               @for (slice of filteredPieSlices(); track slice.name) {
                 <line
@@ -163,8 +218,10 @@
 
             <div class="pie-legend">
               <div class="legend-total">
-                <span class="legend-total-value">{{ filteredBreakdownTotal() | number: '1.0-2' }}</span>
-                <span class="legend-total-label">Filtered Dakhal (Decimal)</span>
+                <span class="legend-total-value">{{
+                  filteredBreakdownTotal() | number: '1.0-2'
+                }}</span>
+                <span class="legend-total-label">{{ 'home.filteredDakhalLabel' | translate }}</span>
               </div>
 
               @for (slice of filteredPieSlices(); track slice.name) {
@@ -182,13 +239,11 @@
       </div>
 
       <div class="card">
-        <div class="card-title">Anshdaar-wise Rakba Distribution</div>
+        <div class="card-title">{{ 'home.anshdaarDistributionTitle' | translate }}</div>
         <p class="pie-subtitle">
-          Each Raiyat's actual Dakhal share, summed across every Khesara of Mouja
-          {{ selectedMoujaName() }}, plus land with no recorded Dakhal.
+          {{ 'home.anshdaarDistributionSubtitle' | translate: { mouja: selectedMoujaName() } }}
           @if (excessDakhalPlots().length) {
-            Recorded Dakhal exceeds Rakba on Khata/Khesara {{ excessDakhalPlots().join(', ') }}, so
-            the chart total is higher than the Total Rakba.
+            {{ 'home.excessDakhalNote' | translate: { list: excessDakhalPlots().join(', ') } }}
           }
         </p>
 
@@ -258,7 +313,7 @@
           <div class="pie-legend">
             <div class="legend-total">
               <span class="legend-total-value">{{ breakdownTotalRakba() | number: '1.0-2' }}</span>
-              <span class="legend-total-label">Total Dakhal (Decimal)</span>
+              <span class="legend-total-label">{{ 'home.totalDakhalLabel' | translate }}</span>
             </div>
 
             @for (slice of pieSlices(); track slice.name) {
@@ -282,16 +337,15 @@
           </div>
         </div>
 
-        <p class="pie-hint">
-          Click a slice or legend entry to filter the table below to that Anshdaar.
-        </p>
+        <p class="pie-hint">{{ 'home.clickToFilterHint' | translate }}</p>
 
         <p class="result-note">
-          <span class="note-label">Source sheet's Result summary</span> (after historic adjustments):
+          <span class="note-label">{{ 'home.resultSummaryLabel' | translate }}</span>
+          {{ 'home.resultSummarySuffix' | translate }}
           @for (entry of resultAnshdaarSummary(); track entry.name; let last = $last) {
             {{ entry.name }} {{ entry.totalRakba }}{{ last ? '' : ' · ' }}
           }
-          — Total 194 decimal.
+          {{ 'home.resultSummaryTotal' | translate }}
         </p>
       </div>
     </div>
@@ -299,14 +353,13 @@
     <!-- Anshdar drill-down: Badai Tiwary's sons, then the next generation of the clicked son's line -->
     <div class="top-row">
       <div class="card">
-        <div class="card-title">Anshdar Rakba — Sons of Badai Tiwary</div>
+        <div class="card-title">{{ 'home.sonsOfBadaiTitle' | translate }}</div>
         <p class="pie-subtitle">
-          Each son's Dakhal in Mouja {{ selectedMoujaName() }} (people from anshdar.json). Click a
-          son to drill down into his line.
+          {{ 'home.sonsOfBadaiSubtitle' | translate: { mouja: selectedMoujaName() } }}
         </p>
 
         @if (topAnshdarSlices().length === 0) {
-          <p class="empty-cell">No Dakhal recorded for Badai Tiwary's sons in this Mouja.</p>
+          <p class="empty-cell">{{ 'home.noDakhalSons' | translate }}</p>
         } @else {
           <div class="pie-section">
             <svg
@@ -329,7 +382,9 @@
                       : null
                   "
                   [class.pie-slice-selected]="drillAnshdarName() === slice.name"
-                  [class.pie-slice-dimmed]="!!drillAnshdarName() && drillAnshdarName() !== slice.name"
+                  [class.pie-slice-dimmed]="
+                    !!drillAnshdarName() && drillAnshdarName() !== slice.name
+                  "
                   class="pie-slice"
                   stroke="#ffffff"
                   stroke-width="2"
@@ -366,7 +421,7 @@
             <div class="pie-legend">
               <div class="legend-total">
                 <span class="legend-total-value">{{ topAnshdarTotal() | number: '1.0-2' }}</span>
-                <span class="legend-total-label">Sons' Dakhal (Decimal)</span>
+                <span class="legend-total-label">{{ 'home.sonsDakhalLabel' | translate }}</span>
               </div>
 
               @for (slice of topAnshdarSlices(); track slice.name) {
@@ -375,7 +430,9 @@
                   role="button"
                   tabindex="0"
                   [class.legend-item-selected]="drillAnshdarName() === slice.name"
-                  [class.legend-item-dimmed]="!!drillAnshdarName() && drillAnshdarName() !== slice.name"
+                  [class.legend-item-dimmed]="
+                    !!drillAnshdarName() && drillAnshdarName() !== slice.name
+                  "
                   [attr.aria-pressed]="drillAnshdarName() === slice.name"
                   (click)="toggleDrillDown(slice.name)"
                   (keydown.enter)="toggleDrillDown(slice.name)"
@@ -394,27 +451,41 @@
 
       <div class="card">
         <div class="card-title">
-          Drill-down{{ drillAnshdar() ? ' — ' + drillAnshdar()!.name + "'s line" : '' }}
+          {{ 'home.drillDownTitle' | translate
+          }}{{
+            drillAnshdar() ? ' — ' + drillAnshdar()!.name + ('home.lineSuffix' | translate) : ''
+          }}
         </div>
 
         @if (!drillAnshdar()) {
-          <p class="empty-cell">Click a son in the pie on the left to see how his Dakhal divides.</p>
+          <p class="empty-cell">{{ 'home.clickSonHint' | translate }}</p>
         } @else if (!drillDownList()) {
           <p class="empty-cell">
-            No drill-down data for {{ drillAnshdar()!.name }} yet. Add
-            anshdar-{{ drillAnshdar()!.nodeId.slice(1).replace('N', '-') }}.json to enable it.
+            {{
+              'home.noDrillData'
+                | translate
+                  : {
+                      name: drillAnshdar()!.name,
+                      suffix: drillAnshdar()!.nodeId.slice(1).replace('N', '-'),
+                    }
+            }}
           </p>
         } @else if (drillDownSlices().length === 0) {
-          <p class="empty-cell">No Dakhal recorded for {{ drillAnshdar()!.name }} in this Mouja.</p>
+          <p class="empty-cell">
+            {{ 'home.noDakhalForName' | translate: { name: drillAnshdar()!.name } }}
+          </p>
         } @else {
           <p class="pie-subtitle">
-            {{ drillAnshdar()!.name }}'s Dakhal ({{ drillDownTotal() | number: '1.0-2' }} decimal)
-            split among the sons of {{ drillDownFatherName() }},
             {{
-              drillDownByRakba()
-                ? 'in proportion to their recorded rakaba'
-                : 'by their inheritance share'
-            }}.
+              'home.drillDownSubtitle'
+                | translate
+                  : {
+                      name: drillAnshdar()!.name,
+                      total: drillDownTotal() | number: '1.0-2',
+                      father: drillDownFatherName(),
+                      method: drillDownMethodLabel(),
+                    }
+            }}
           </p>
           <div class="pie-section">
             <svg
@@ -459,7 +530,9 @@
             <div class="pie-legend">
               <div class="legend-total">
                 <span class="legend-total-value">{{ drillDownTotal() | number: '1.0-2' }}</span>
-                <span class="legend-total-label">{{ drillAnshdar()!.name }}'s Dakhal (Decimal)</span>
+                <span class="legend-total-label"
+                  >{{ drillAnshdar()!.name }}{{ 'home.dakhalSuffix' | translate }}</span
+                >
               </div>
 
               @for (slice of drillDownSlices(); track slice.name) {
@@ -474,25 +547,29 @@
             </div>
           </div>
           <div class="button-row">
-            <button type="button" class="btn-secondary" (click)="toggleDrillDown(drillAnshdar()!.name)">
-              ← Back to all sons
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="toggleDrillDown(drillAnshdar()!.name)"
+            >
+              {{ 'home.backToAllSons' | translate }}
             </button>
           </div>
         }
       </div>
     </div>
 
-    <div class="card-title">Rakba wise Dakhal</div>
+    <div class="card-title">{{ 'home.rakbaWiseDakhalTitle' | translate }}</div>
     <div class="table-wrapper">
       <table>
         <thead>
           <tr>
-            <th>Sl.</th>
-            <th>Khata No</th>
-            <th>Khesara No</th>
-            <th>Rakba (Decimal)</th>
-            <th>Dakhal</th>
-            <th>Note</th>
+            <th>{{ 'home.slNo' | translate }}</th>
+            <th>{{ 'home.khataNoCol' | translate }}</th>
+            <th>{{ 'home.khesaraNoCol' | translate }}</th>
+            <th>{{ 'home.rakbaDecimalCol' | translate }}</th>
+            <th>{{ 'home.dakhalCol' | translate }}</th>
+            <th>{{ 'home.noteCol' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -517,11 +594,15 @@
                 @if (plot.isSold) {
                   <span class="sold-badge">
                     @if (plot.soldRakbaDecimal !== undefined) {
-                      Partly sold ({{ plot.soldRakbaDecimal }} of {{ plot.totalRakabaDecimal }} decimal)
+                      {{
+                        'home.partlySold'
+                          | translate
+                            : { sold: plot.soldRakbaDecimal, total: plot.totalRakabaDecimal }
+                      }}
                     } @else {
-                      Sold
+                      {{ 'home.soldLabel' | translate }}
                     }
-                    {{ plot.seller ? 'by ' + plot.seller : '' }}
+                    {{ plot.seller ? ('home.soldBy' | translate: { seller: plot.seller }) : '' }}
                   </span>
                 }
                 {{ plotNote(plot) }}
@@ -529,19 +610,21 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="6" class="empty-cell">No Khesara records match the current filters.</td>
+              <td colspan="6" class="empty-cell">{{ 'home.noMatchingRecords' | translate }}</td>
             </tr>
           }
         </tbody>
         <tfoot>
           <tr>
-            <td colspan="3" class="total-label">Total Rakba</td>
+            <td colspan="3" class="total-label">{{ 'home.totalRakbaLabel' | translate }}</td>
             <td class="strong">{{ filteredTotalRakba() }}</td>
             <td colspan="2"></td>
           </tr>
           @if (selectedDakhalSlice(); as dakhal) {
             <tr>
-              <td colspan="3" class="total-label">Dakhal Rakba — {{ dakhal.name }}</td>
+              <td colspan="3" class="total-label">
+                {{ 'home.dakhalRakbaLabel' | translate }} {{ dakhal.name }}
+              </td>
               <td class="strong">{{ dakhal.totalRakba }}</td>
               <td colspan="2"></td>
             </tr>
@@ -553,7 +636,7 @@
     <!-- Mouja &amp; Anshdar, full width -->
     <div class="top-row">
       <div class="card" style="grid-column: 1 / -1">
-        <div class="card-title">Mouja &amp; Anshdar</div>
+        <div class="card-title">{{ 'home.moujaAnshdarTitle' | translate }}</div>
 
         <p class="mouja-note">{{ moujaInfo().note }}</p>
 
@@ -561,14 +644,14 @@
           <table class="khata-dharak-table">
             <thead>
               <tr>
-                <th>Sl.</th>
-                <th>Anshdar ka Naam</th>
-                <th>Son Of</th>
-                <th>Gen</th>
-                <th>Raiyat</th>
-                <th>Ansh</th>
-                <th>Village</th>
-                <th>Total Rakaba (Decimal)</th>
+                <th>{{ 'home.slNo' | translate }}</th>
+                <th>{{ 'home.anshdarNaamCol' | translate }}</th>
+                <th>{{ 'home.sonOfCol' | translate }}</th>
+                <th>{{ 'home.genShort' | translate }}</th>
+                <th>{{ 'home.raiyatCol' | translate }}</th>
+                <th>{{ 'home.anshCol' | translate }}</th>
+                <th>{{ 'home.villageCol' | translate }}</th>
+                <th>{{ 'home.totalRakabaCol' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -592,9 +675,13 @@
                   <tr class="note-row">
                     <td></td>
                     <td colspan="7">
-                      <span class="note-label">Note:</span> {{ dharak.note }}
+                      <span class="note-label">{{ 'home.noteLabelInline' | translate }}</span>
+                      {{ dharak.note }}
                       @if (dharak.reference) {
-                        <span class="note-label">· Reference:</span> {{ dharak.reference }}
+                        <span class="note-label">{{
+                          'home.referenceLabelInline' | translate
+                        }}</span>
+                        {{ dharak.reference }}
                       }
                     </td>
                   </tr>

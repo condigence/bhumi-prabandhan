@@ -1,5 +1,7 @@
 import { Component, computed, inject, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Language } from '../../../core/i18n/language';
+import { TranslatePipe } from '../../../core/i18n/translate-pipe';
 import { DEFAULT_LOCATION, Halka, LandLocation, Mouja } from '../../../core/land/land-location';
 
 export interface LocationSelection {
@@ -10,13 +12,14 @@ export interface LocationSelection {
 }
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, TranslatePipe],
   selector: 'app-location-filter',
   styleUrl: './location-filter.scss',
   templateUrl: './location-filter.html',
 })
 export class LocationFilter implements OnInit {
   private readonly landLocation = inject(LandLocation);
+  private readonly language = inject(Language);
 
   readonly locationChange = output<LocationSelection | null>();
 
@@ -47,7 +50,11 @@ export class LocationFilter implements OnInit {
   readonly moujas = computed(() => {
     const halka = this.selectedHalka();
     return halka
-      ? this.landLocation.getMoujas(this.selectedDistrict(), this.selectedAnchal(), halka.halka_name)
+      ? this.landLocation.getMoujas(
+          this.selectedDistrict(),
+          this.selectedAnchal(),
+          halka.halka_name,
+        )
       : [];
   });
 
@@ -73,10 +80,14 @@ export class LocationFilter implements OnInit {
   readonly halkaInfo = computed(() => {
     const halka = this.selectedHalka();
     if (!halka) {
-      return 'Select a Halka to list its Moujas';
+      return this.language.translate('locationFilter.selectHalkaHint');
     }
     const count = this.moujas().length;
-    return `Halka No. ${halka.halka_number} · ${halka.halka_name} · Total Moujas: ${count}`;
+    return this.language.translate('locationFilter.halkaInfo', {
+      number: halka.halka_number,
+      name: halka.halka_name,
+      count,
+    });
   });
 
   onDistrictChange(value: string): void {

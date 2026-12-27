@@ -3,6 +3,8 @@ import { Component, computed, HostListener, inject, signal } from '@angular/core
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { Language } from '../../core/i18n/language';
+import { TranslatePipe } from '../../core/i18n/translate-pipe';
 import referenceTemplateData from '../../core/land/data/Vanshawali-template.json';
 import {
   VanshawaliFormEntry,
@@ -20,7 +22,6 @@ type ZoomTarget = 'example' | 'generated' | 'preview';
 const ZOOM_MIN = 25;
 const ZOOM_MAX = 400;
 const ZOOM_STEP = 25;
-const EXAMPLE_TITLE = 'Example: Tiwary Vanshawali';
 
 const DISTRICT_OPTIONS = ['Nawada', 'Patna', 'Gaya', 'Nalanda', 'Munger', OTHER];
 const VILLAGE_OPTIONS = ['Gosaipur', OTHER];
@@ -71,7 +72,7 @@ function slugify(name: string): string {
 }
 
 @Component({
-  imports: [FormsModule, NgTemplateOutlet],
+  imports: [FormsModule, NgTemplateOutlet, TranslatePipe],
   selector: 'app-download-vanshawali',
   styleUrl: './download-vanshawali.scss',
   templateUrl: './download-vanshawali.html',
@@ -79,6 +80,7 @@ function slugify(name: string): string {
 export class DownloadVanshawali {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly router = inject(Router);
+  protected readonly language = inject(Language);
 
   readonly OTHER = OTHER;
   readonly districtOptions = DISTRICT_OPTIONS;
@@ -86,8 +88,12 @@ export class DownloadVanshawali {
   readonly thanaOptions = THANA_OPTIONS;
 
   readonly referenceTree = referenceTemplateData as unknown as VanshawaliPerson;
-  private readonly referenceSvgMarkup = renderVanshawaliSvg(this.referenceTree, EXAMPLE_TITLE);
-  readonly referenceSvg: SafeHtml = this.sanitizer.bypassSecurityTrustHtml(this.referenceSvgMarkup);
+  readonly referenceSvgMarkup = computed<string>(() =>
+    renderVanshawaliSvg(this.referenceTree, this.language.translate('vanshawali.exampleTitle')),
+  );
+  readonly referenceSvg = computed<SafeHtml>(() =>
+    this.sanitizer.bypassSecurityTrustHtml(this.referenceSvgMarkup()),
+  );
 
   /** Zoom level (%) per diagram; 100% fits the diagram to the width of its box. */
   readonly zoomLevels = signal<Record<ZoomTarget, number>>({
@@ -98,7 +104,7 @@ export class DownloadVanshawali {
   readonly zoomMin = ZOOM_MIN;
   readonly zoomMax = ZOOM_MAX;
 
-  readonly treeTitle = signal('My Family Vanshawali');
+  readonly treeTitle = signal(this.language.translate('vanshawali.defaultTreeTitleInput'));
   readonly uploadedImage = signal<string | null>(null);
   readonly uploadedImageName = signal('');
 
@@ -116,13 +122,13 @@ export class DownloadVanshawali {
   readonly previewSource = signal<'example' | 'generated' | null>(null);
   readonly previewTitle = computed(() =>
     this.previewSource() === 'example'
-      ? EXAMPLE_TITLE
-      : this.treeTitle().trim() || 'Family Vanshawali',
+      ? this.language.translate('vanshawali.exampleTitle')
+      : this.treeTitle().trim() || this.language.translate('vanshawali.defaultTreeTitle'),
   );
   readonly previewSvg = computed<SafeHtml | null>(() => {
     switch (this.previewSource()) {
       case 'example':
-        return this.referenceSvg;
+        return this.referenceSvg();
       case 'generated':
         return this.generatedSvgSafe();
       default:
@@ -217,7 +223,7 @@ export class DownloadVanshawali {
 
   parentName(parentId: string | null): string {
     if (!parentId) {
-      return '— Root —';
+      return this.language.translate('vanshawali.root');
     }
     return this.entries().find((e) => e.id === parentId)?.name ?? '—';
   }
@@ -250,7 +256,10 @@ export class DownloadVanshawali {
       const tree = buildVanshawaliTree(this.entries());
       this.generatedTree.set(tree);
       this.generatedSvgMarkup.set(
-        renderVanshawaliSvg(tree, this.treeTitle().trim() || 'Family Vanshawali'),
+        renderVanshawaliSvg(
+          tree,
+          this.treeTitle().trim() || this.language.translate('vanshawali.defaultTreeTitle'),
+        ),
       );
     } catch (err) {
       this.generatedTree.set(null);
@@ -322,7 +331,7 @@ export class DownloadVanshawali {
   }
 
   downloadExampleSvg(): void {
-    downloadTextFile('example-vanshawali.svg', this.referenceSvgMarkup, 'image/svg+xml');
+    downloadTextFile('example-vanshawali.svg', this.referenceSvgMarkup(), 'image/svg+xml');
   }
 
   downloadExampleJson(): void {

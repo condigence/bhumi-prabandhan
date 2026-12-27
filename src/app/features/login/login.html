@@ -1,19 +1,36 @@
 <div class="login-page">
   <div class="login-card">
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button
+        type="button"
+        [class.active]="language.locale() === 'en'"
+        (click)="language.setLocale('en')"
+      >
+        English
+      </button>
+      <button
+        type="button"
+        [class.active]="language.locale() === 'hi'"
+        (click)="language.setLocale('hi')"
+      >
+        हिंदी
+      </button>
+    </div>
+
     <div class="brand">
       <div class="brand-icon">🌾</div>
-      <h1>Bhumi Prabandhan</h1>
-      <p>Land Record Management</p>
+      <h1>{{ 'common.appName' | translate }}</h1>
+      <p>{{ 'login.tagline' | translate }}</p>
     </div>
 
     @if (step() === 'mobile') {
       <form (ngSubmit)="sendOtp()">
-        <label for="mobile">Mobile Number</label>
+        <label for="mobile">{{ 'login.mobileLabel' | translate }}</label>
         <input
           id="mobile"
           type="tel"
           name="mobile"
-          placeholder="Enter 10-digit mobile number"
+          [placeholder]="'login.mobilePlaceholder' | translate"
           maxlength="10"
           [ngModel]="mobile()"
           (ngModelChange)="mobile.set($event)"
@@ -25,19 +42,19 @@
           <div class="error">{{ errorMessage() }}</div>
         }
 
-        <button type="submit" class="btn-primary">Send OTP</button>
+        <button type="submit" class="btn-primary">{{ 'login.sendOtp' | translate }}</button>
       </form>
     }
 
     @if (step() === 'otp') {
       <form (ngSubmit)="verifyOtp()">
-        <label for="otp">Enter OTP</label>
-        <p class="hint">OTP sent to +91 {{ mobile() }}</p>
+        <label for="otp">{{ 'login.otpLabel' | translate }}</label>
+        <p class="hint">{{ 'login.otpSentTo' | translate: { mobile: mobile() } }}</p>
         <input
           id="otp"
           type="password"
           name="otp"
-          placeholder="6-digit OTP"
+          [placeholder]="'login.otpPlaceholder' | translate"
           maxlength="6"
           [ngModel]="otp()"
           (ngModelChange)="otp.set($event)"
@@ -49,8 +66,10 @@
           <div class="error">{{ errorMessage() }}</div>
         }
 
-        <button type="submit" class="btn-primary">Verify &amp; Login</button>
-        <button type="button" class="btn-link" (click)="changeNumber()">Change mobile number</button>
+        <button type="submit" class="btn-primary">{{ 'login.verifyLogin' | translate }}</button>
+        <button type="button" class="btn-link" (click)="changeNumber()">
+          {{ 'login.changeNumber' | translate }}
+        </button>
       </form>
     }
   </div>

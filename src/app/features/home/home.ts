@@ -1,8 +1,19 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  HostListener,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth/auth';
+import { Language } from '../../core/i18n/language';
+import { TranslatePipe } from '../../core/i18n/translate-pipe';
+import { Locale } from '../../core/i18n/translations';
 import {
   Anshdar,
   AnshdaarSummary,
@@ -96,7 +107,7 @@ function buildPieSlices(summary: AnshdaarSummary[], total: number): PieSlice[] {
 }
 
 @Component({
-  imports: [FormsModule, DecimalPipe, RouterLink, LocationFilter],
+  imports: [FormsModule, DecimalPipe, RouterLink, LocationFilter, TranslatePipe],
   selector: 'app-home',
   styleUrl: './home.scss',
   templateUrl: './home.html',
@@ -105,8 +116,29 @@ export class Home {
   private readonly auth = inject(Auth);
   private readonly landData = inject(LandData);
   private readonly router = inject(Router);
+  protected readonly language = inject(Language);
 
   readonly mobileNumber = this.auth.mobileNumber;
+
+  /** Settings/profile dropdown in the header (language switch, account, logout). */
+  readonly settingsOpen = signal(false);
+  private readonly settingsRef = viewChild<ElementRef<HTMLElement>>('settingsRef');
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    const el = this.settingsRef()?.nativeElement;
+    if (this.settingsOpen() && el && !el.contains(event.target as Node)) {
+      this.settingsOpen.set(false);
+    }
+  }
+
+  toggleSettings(): void {
+    this.settingsOpen.update((open) => !open);
+  }
+
+  setLocale(locale: Locale): void {
+    this.language.setLocale(locale);
+  }
 
   readonly moujaInfo = signal(this.landData.getMoujaInfo());
   readonly anshdarList = signal<Anshdar[]>(this.landData.getAnshdarList());
@@ -121,18 +153,22 @@ export class Home {
   readonly locationSubtitle = computed<string>(() => {
     const location = this.selectedLocation();
     if (!location?.mouja) {
-      return 'Select District, Anchal, Halka and Mouja';
+      return this.language.translate('home.selectLocationHint');
     }
     const { mouja, halka } = location;
-    const thana = [mouja.thanaNumber && `Thana No. ${mouja.thanaNumber}`, mouja.thanaName]
+    const t = (key: string): string => this.language.translate(key);
+    const thana = [
+      mouja.thanaNumber && `${t('home.thanaNoPrefix')} ${mouja.thanaNumber}`,
+      mouja.thanaName,
+    ]
       .filter(Boolean)
       .join(' ');
     return [
-      `Mouja ${mouja.mouja_name}`,
+      `${t('locationFilter.mouja')} ${mouja.mouja_name}`,
       thana,
-      halka && `Halka ${halka.halka_name}`,
-      `Anchal ${location.anchal}`,
-      `District ${location.district}`,
+      halka && `${t('locationFilter.halka')} ${halka.halka_name}`,
+      `${t('locationFilter.anchal')} ${location.anchal}`,
+      `${t('locationFilter.district')} ${location.district}`,
     ]
       .filter(Boolean)
       .join(' · ');
@@ -297,7 +333,11 @@ export class Home {
     return this.topAnshdar()
       .map((a) => {
         const slice = overall.find((s) => s.name === a.name);
-        return { name: a.name, totalRakba: slice?.totalRakba ?? 0, colorCode: slice?.colorCode ?? '#9aa0a6' };
+        return {
+          name: a.name,
+          totalRakba: slice?.totalRakba ?? 0,
+          colorCode: slice?.colorCode ?? '#9aa0a6',
+        };
       })
       .filter((s) => s.totalRakba > 0);
   });
@@ -322,12 +362,19 @@ export class Home {
 
   /** "Jainarayan Tiwary" for anshdar-1-2.json: whose sons the drill-down shows. */
   readonly drillDownFatherName = computed<string>(
-    () => this.drillDownList()?.[0]?.fatherName.replace(/\(.*\)/, '').trim() ?? '',
+    () =>
+      this.drillDownList()?.[0]
+        ?.fatherName.replace(/\(.*\)/, '')
+        .trim() ?? '',
   );
 
   /** True when every drill-down Anshdar has a recorded rakaba to split by. */
   readonly drillDownByRakba = computed<boolean>(
     () => !!this.drillDownList()?.every((a) => a.totalRakabaDecimal !== 'NA'),
+  );
+
+  readonly drillDownMethodLabel = computed<string>(() =>
+    this.language.translate(this.drillDownByRakba() ? 'home.byRakba' : 'home.byShare'),
   );
 
   /**
@@ -378,13 +425,14 @@ export class Home {
 
   /** Human-readable summary of the active filters, for the filtered pie's subtitle. */
   readonly activeFilterSummary = computed<string>(() => {
+    const t = (key: string): string => this.language.translate(key);
     const parts = [
-      this.selectedKhataNo() && `Khata ${this.selectedKhataNo()}`,
-      this.selectedRaiyat() && `Raiyat ${this.selectedRaiyat()}`,
-      this.selectedKhesaraNo() && `Khesara ${this.selectedKhesaraNo()}`,
-      this.selectedAnshdarName() && `Anshdar ${this.selectedAnshdarName()}`,
+      this.selectedKhataNo() && `${t('home.khataPrefix')} ${this.selectedKhataNo()}`,
+      this.selectedRaiyat() && `${t('home.raiyatPrefix')} ${this.selectedRaiyat()}`,
+      this.selectedKhesaraNo() && `${t('home.khesaraPrefix')} ${this.selectedKhesaraNo()}`,
+      this.selectedAnshdarName() && `${t('home.anshdarPrefix')} ${this.selectedAnshdarName()}`,
     ].filter(Boolean);
-    return parts.length ? parts.join(' · ') : 'No filters selected (all records)';
+    return parts.length ? parts.join(' · ') : t('home.noFiltersSelected');
   });
 
   onLocationChange(location: LocationSelection | null): void {
@@ -452,7 +500,11 @@ export class Home {
   }
 
   plotNote(plot: KhataPlot): string {
-    return [plot.plot_type && `Plot type: ${plot.plot_type}`, plot.landMark, plot.comments]
+    return [
+      plot.plot_type && `${this.language.translate('home.plotTypePrefix')} ${plot.plot_type}`,
+      plot.landMark,
+      plot.comments,
+    ]
       .filter(Boolean)
       .join(' · ');
   }
